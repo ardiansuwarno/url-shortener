@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine
+
+WORKDIR /src
+
+# Anti-Pattern: Alles auf einmal kopieren invalidiert den Restore-Cache bei jeder Code-Änderung
+COPY . .
+
+RUN dotnet restore
+RUN dotnet publish -c Release -o /app
+
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+# Anti-Pattern: Läuft als root im großen SDK-Image inkl. Quellcode und NuGet-Cache
+ENTRYPOINT ["dotnet", "UrlShortener.dll"]
